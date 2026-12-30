@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 xiong454
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>WoodArt · Image Toolkit</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#23332f;--green:#175647;--gray:#66736c;--line:#dfe3dd;--soft:#eff3ef}
+body{margin:0;color:var(--ink);background:#f6f7f4;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header,.brand,.secure,.bar,.info,.queue,.heading,label,summary,footer,.switch{display:flex;align-items:center;gap:12px}
+header{height:72px;padding:0 3vw;border-bottom:1px solid var(--line);background:white}
+.brand{font:bold 27px Georgia,serif;letter-spacing:-1px;margin-right:auto;gap:10px}
+.brand svg{width:38px}
+.brand small{font:600 10px "Segoe UI",sans-serif;letter-spacing:2px;color:var(--gray);margin:6px 0 0 2px}
+.secure{gap:7px;font-size:12px;color:var(--gray);margin-right:8px}
+i{background:#44896f;width:7px;height:7px;border-radius:50%}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:white;min-width:0}
+button,select,summary,input[type=checkbox],input[type=range],input[type=color]{cursor:pointer}
+button{padding:8px 14px;transition:background .15s}
+button:hover,select:hover{background:#f1f5f1}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--green);color:white;border-color:transparent;font-weight:600}
+button.primary:hover{background:#0e4438}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ba562a;outline-offset:2px}
+b{margin-right:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(334px,28%);height:calc(100dvh - 72px);max-width:2100px;margin:auto}
+.desk{display:flex;flex-direction:column;padding:20px 3vw;min-width:0;min-height:0}
+.bar{margin-bottom:16px}
+#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:600;min-width:0}
+#sample,#total{background:#e5eae3;color:#516359;padding:2px 7px;border-radius:5px;font-size:12px;flex-shrink:0}
+.switch{margin-left:auto;background:#e7eae5;padding:3px;gap:2px;border-radius:9px;flex-shrink:0}
+.switch button{border:0;color:var(--gray);background:transparent;padding:5px 13px;font-size:13px;border-radius:6px}
+.switch .active{background:white;box-shadow:0 1px 3px #22382e19;color:var(--green);font-weight:600}
+#stage{display:grid;place-items:center;min-height:0;flex:1;position:relative;border-radius:14px;border:1px solid #dee3db;background:radial-gradient(#b9c4b999 .8px,transparent .9px) 0 0/17px 17px,#ebeee9}
+#stage.drag{outline:3px dashed var(--green)}
+#view{position:absolute;inset:6% 6%;pointer-events:none}
+#view canvas{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;box-shadow:0 12px 30px #26382e1c,0 1px 4px #2433271c}
+.info,.queue,.heading{justify-content:space-between}
+.info{font-size:12px;color:var(--gray);margin-top:10px;flex-wrap:wrap}
+#dimensions,output{font-variant-numeric:tabular-nums}
+.queue{margin:16px 0 8px;gap:8px}
+.queue button,.heading button{padding:4px 6px;font-size:13px;border:none;background:transparent;color:var(--gray)}
+.queue button:hover,.heading button:hover{color:var(--green);text-decoration:underline}
+#demo{margin-left:auto}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:3px 2px 8px;min-height:84px}
+.tile{position:relative;flex:none}
+.tile>button:first-child,#plus{display:grid;place-items:center;height:72px;width:99px;padding:3px;border-radius:9px}
+.tile canvas{width:100%;height:100%;object-fit:cover;border-radius:5px;min-height:0}
+.tile .current{outline:2px solid var(--green);outline-offset:0}
+.tile .remove{position:absolute;right:6px;top:6px;color:white;background:#142621b0;border:0;border-radius:6px;padding:0;width:21px;height:21px;font:16px/18px sans-serif}
+#plus{flex:none;border:1px dashed #a5b2a8;background:transparent;font-size:25px;color:#61736a}
+aside{background:white;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.heading{padding:20px 24px 16px}
+h1{font-size:19px;margin:0}
+form{padding:0 24px;overflow-y:auto;flex:1}
+details{border-top:1px solid var(--line)}
+summary{padding:17px 0;list-style:none;font-weight:600;font-size:15px;gap:9px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border:solid var(--gray);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 4px 6px}
+details[open] summary::after{transform:rotate(225deg);margin:5px 4px 0 6px}
+em{font:600 12px/25px Consolas,monospace;color:var(--green);background:var(--soft);width:27px;text-align:center;border-radius:6px}
+summary small{margin-left:auto;color:var(--gray);font-size:12px;font-weight:400}
+.options{padding:0 0 16px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+label{min-height:44px;justify-content:space-between;font-size:13px;color:#41514c;gap:10px}
+label>span{flex-shrink:0}
+select,input:not([type=checkbox],[type=range]),#logoBtn{width:59%;padding:6px 9px;color:var(--ink);height:35px}
+input[type=color]{max-width:65px;padding:1px 4px!important}
+input[type=range]{width:41%;margin:0 0 0 auto;accent-color:var(--green)}
+output{width:38px;text-align:right;font-size:12px}
+input[type=checkbox]{appearance:none;width:36px;height:21px;border-radius:20px;border:0;background:#c5ccc8;margin:0;padding:3px}
+input[type=checkbox]::after{content:"";display:block;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 3px #28372720}
+input[type=checkbox]:checked{background:var(--green)}
+input[type=checkbox]:checked::after{transform:translateX(15px)}
+.check{justify-content:flex-start}
+.check input{transform:scale(.84);transform-origin:left}
+.check span{flex-shrink:1;margin-left:-5px}
+p,#status,#removeLogo{font-size:12px;line-height:1.6;margin:4px 0;color:var(--gray);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);flex-wrap:wrap;padding:12px 24px 22px;gap:9px}
+#status{width:100%;margin:0;min-height:19px}
+#status.error{color:#a33319}
+footer button{padding:11px 8px;flex:1;white-space:nowrap}
+#all{flex:1.5}
+@media(max-width:850px){
+  .brand small,.secure{display:none}
+  header{height:60px;padding:0 16px;gap:8px}
+  header button{padding:7px 10px;font-size:13px}
+  .brand{font-size:23px;gap:6px}.brand svg{width:31px}
+  main{display:block;height:auto}.desk{padding:14px 16px 5px}
+  #stage{height:clamp(220px,46vh,540px);flex:none}
+  .bar{gap:7px;margin-bottom:12px}.switch button{padding:5px 8px}
+  #filename{font-size:14px}.info{font-size:11px;gap:5px}
+  .queue{margin:10px 0 6px}
+  aside{border-top:1px solid var(--line);border-left:0}
+  form{overflow:visible}footer{position:sticky;bottom:0;background:white;padding:9px 16px 14px}
+  .heading{padding:14px 18px}form{padding:0 18px}
+}
+@media(max-height:590px) and (min-width:851px){main{height:620px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="11" fill="#175647"/><path fill="#f6eddb" d="M8 12l7-4v22l-7 4zm10-4 7 4v22l-7-4zm10 4 6-4v22l-6 4z"/></svg>
+  WoodArt <small>IMAGE TOOLKIT</small></div>
+  <span class="secure"><i></i><span data-en="Local processing">纯本地处理</span></span>
+  <button id="lang">EN</button>
+  <button id="add" class="primary"><b>＋</b><span data-en="Add images">添加图片</span></button>
+  <input hidden type="file" multiple id="files" accept="image/jpeg,image/png,image/webp">
+</header>
+<main>
+<section class="desk">
+  <div class="bar">
+    <strong id="filename"></strong><span id="sample" data-en="Demo">示例</span>
+    <div class="switch"><button id="before" data-en="Original">原图</button><button id="after" class="active" data-en="Preview">效果预览</button></div>
+  </div>
+  <div id="stage">
+    <div id="view"></div>
+    <button id="empty" hidden data-en="Choose images or drop them here">点击添加图片，或拖放到这里</button>
+  </div>
+  <div class="info"><span id="dimensions"></span><span data-en="Drop JPG, PNG or WebP here">可拖入 JPG、PNG、WebP 图片</span></div>
+  <div class="queue"><strong data-en="Image queue">图片队列</strong><span id="total"></span>
+    <button id="demo" data-en="Load demos">载入示例</button><button id="clear" data-en="Clear">清空</button>
+  </div>
+  <div id="strip"></div>
+</section>
+<aside>
+  <div class="heading"><h1 data-en="Batch settings">批量设置</h1><button id="reset" data-en="Reset">重置参数</button></div>
+  <form id="settings" autocomplete="off">
+    <details>
+      <summary><em>01</em><span data-en="Size & format">尺寸与格式</span><small id="format"></small></summary>
+      <div class="options">
+        <label><span data-en="Resize">画布方式</span><select id="mode"><option value="fit" data-en="Fit · no upscale">等比缩小</option><option value="pad" data-en="Square · pad">方图留白</option><option value="cover" data-en="Square · crop">方图居中裁切</option></select></label>
+        <label><span data-en="Long edge (px)">长边像素</span><input id="side" type="number" min="0" max="8192" value="0" required></label>
+        <p data-en="0 keeps the original long edge. Sizing comes before framing.">0 表示原长边。尺寸调整在装裱前生效。</p>
+        <label><span data-en="Matte">填充颜色</span><input id="paper" type="color" value="#ffffff"></label>
+        <label><span data-en="Format">输出格式</span><select id="mime"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
+        <label id="qualityRow" hidden><span data-en="Quality">图片质量</span><input type="range" id="quality" min="30" max="100" value="92"><output for="quality"></output></label>
+      </div>
+    </details>
+    <details open>
+      <summary><em>02</em><span data-en="Panels & frames">分幅与装裱</span><small id="mountState"></small></summary>
+      <div class="options">
+        <label><span data-en="Apply framing">启用装裱</span><input type="checkbox" id="mount" checked></label>
+        <fieldset id="mountFields">
+          <label><span data-en="Panels">分幅数量</span><select id="count"><option value="0" data-en="Auto · white gaps">自动识别留白</option><option value="1"  data-en="1">1 联</option><option value="2"  data-en="2">2 联</option><option value="3" selected data-en="3">3 联</option><option value="4"  data-en="4">4 联</option><option value="5"  data-en="5">5 联</option><option value="6"  data-en="6">6 联</option><option value="7"  data-en="7">7 联</option><option value="8"  data-en="8">8 联</option><option value="9"  data-en="9">9 联</option></select></label>
+          <label><span data-en="Width ratios">各幅宽度比</span><input id="weights" type="text" maxlength="72" placeholder="等分 · 例 1:2:1" data-placeholder="Equal · e.g. 1:2:1"></label>
+          <label><span data-en="Frame">装裱样式</span><select id="frame"><option value="rail" data-en="Hanging rails">木条挂画</option><option value="frame" data-en="Box frame">四边画框</option><option value="plain" data-en="No frame">无框分幅</option></select></label>
+          <label id="woodRow"><span data-en="Finish">木条颜色</span><select id="wood"><option value="pine" data-en="Light pine">浅松木</option><option value="walnut" data-en="Walnut">胡桃木</option><option value="black" data-en="Charcoal">炭黑色</option></select></label>
+          <label><span data-en="Gap">画幅间距</span><input type="range" id="gap" min="0" max="24" value="5"><output for="gap"></output></label>
+          <label><span data-en="Margin">四周留白</span><input type="range" id="margin" min="0" max="30" value="12"><output for="margin"></output></label>
+          <label><span data-en="Wall color">背景颜色</span><input id="wall" type="color" value="#eee8dc"></label>
+          <label class="check"><input id="parts" type="checkbox"><span data-en="Include unmarked panel PNGs in ZIP">ZIP 另存无水印画芯 PNG</span></label>
+        </fieldset>
+      </div>
+    </details>
+    <details>
+      <summary><em>03</em><span data-en="Smart watermark">智能水印</span><small id="markState"></small></summary>
+      <div class="options">
+        <label><span data-en="Apply watermark">启用水印</span><input id="watermark" type="checkbox"></label>
+        <fieldset id="markFields" hidden>
+          <label><span data-en="Text">文字</span><input type="text" maxlength="100" id="text" value="WoodArt"></label>
+          <label><span data-en="Or use a logo">或使用图标</span><button type="button" id="logoBtn" data-en="Choose image">选择图片</button></label>
+          <input type="file" id="logo" accept="image/png,image/jpeg,image/webp" hidden>
+          <button type="button" id="removeLogo" hidden></button>
+          <label><span data-en="Position">水印位置</span><select id="position">
+            <option value="auto" data-en="Quiet corner">智能选角</option><option value="tile" data-en="Tile">全图平铺</option><option value="center" data-en="Center">居中</option><option value="br" data-en="Bottom right">右下</option><option value="bl" data-en="Bottom left">左下</option><option value="tr" data-en="Top right">右上</option><option value="tl" data-en="Top left">左上</option>
+          </select></label>
+          <label id="inkRow"><span data-en="Text color">文字颜色</span><select id="ink"><option value="auto" data-en="Adaptive">自动黑白</option><option value="#ffffff" data-en="White">白色</option><option value="#161616" data-en="Black">黑色</option><option value="#b83224" data-en="Red">朱红</option></select></label>
+          <label><span data-en="Size">大小</span><input type="range" id="scale" min="1" max="14" value="4"><output for="scale"></output></label>
+          <label><span data-en="Opacity">不透明度</span><input type="range" id="opacity" min="1" max="100" value="38"><output for="opacity"></output></label>
+          <label id="angleRow"><span data-en="Tilt">倾斜角度</span><input type="range" id="angle" min="-85" max="85" value="-30"><output for="angle"></output></label>
+          <p data-en="Auto picks the least textured corner. Check the result before exporting.">智能选角会比较四角纹理，优先选择平坦区域。导出前请检查位置。</p>
+        </fieldset>
+      </div>
+    </details>
+  </form>
+  <footer>
+    <div id="status" role="status" aria-live="polite"></div>
+    <button id="one" data-en="Save current">保存当前图</button>
+    <button id="all" class="primary"></button>
+    <button id="cancel" hidden data-en="Cancel export">取消导出</button>
+  </footer>
+</aside>
+</main>
+<script>
+'use strict';
+// Pure geometry. All rectangles are half-open, so adjacent cuts share one boundary.
+const Wood = (() => {
+  function assertSize(w, h) {
+    if (![w,h].every(n => Number.isInteger(n) && n > 0 && n <= 16384) || w*h > 32000000)
+      throw Error('size');
+  }
+
+  function panels(w, h, count, weights = '') {
+    assertSize(w,h);
+    if (!Number.isInteger(count) || count < 1 || count > 9 || count > w) throw Error('cuts');
+    const ratios = weights.trim() ? weights.trim().split(/[,，:：\s]+/).map(Number) : Array(count).fill(1);
+    if (ratios.length !== count || ratios.some(n => !Number.isFinite(n) || n <= 0 || n > 10000))
+      throw Error('ratios');
+    const total = ratios.reduce((a,b) => a+b,0);
+    let left = 0, sum = 0;
+    return ratios.map(ratio => {
+      sum += ratio;
+      const right = Math.round(w*(sum/total));
+      if (right <= left) throw Error('cuts');
+      const rect = { x:left, y:0, w:right-left, h };
+      left = right;
+      return rect;
+    });
+  }
+
+  function fit(w,h,side,mode) {
+    assertSize(w,h);
+    if (!Number.isInteger(side) || side < 0 || side > 8192) throw Error('side');
+    const square = mode !== 'fit';
+    const edge = side || Math.max(w,h);
+    const scale = square ? edge/(mode === 'cover' ? Math.min(w,h) : Math.max(w,h)) : Math.min(1,edge/Math.max(w,h));
+    const dw = Math.max(1,Math.round(w*scale)), dh = Math.max(1,Math.round(h*scale));
+    const width = square ? edge : dw, height = square ? edge : dh;
+    assertSize(width,height);
+    return {width,height,dx:Math.floor((width-dw)/2),dy:Math.floor((height-dh)/2),dw,dh};
+  }
+
+  // Detect full-height internal gutters, keeping outer margins intact.
+  function detect(w,h,rgba) {
+    assertSize(w,h);
+    if(rgba.length!==w*h*4) throw Error('detect');
+    const runs=[],minimum=Math.max(2,Math.round(w*.002));
+    let start=-1;
+    for(let x=0;x<w;x++) {
+      let blank=true;
+      for(let k=x*4;k<rgba.length;k+=w*4) {
+        if(rgba[k+3]>4 && Math.min(rgba[k],rgba[k+1],rgba[k+2])<248) {
+          blank=false;break;
+        }
+      }
+      if(blank && start<0) start=x;
+      if(!blank && start>=0) {
+        if(start>0 && x-start>=minimum) runs.push([start,x]);
+        start=-1;
+      }
+    }
+    if(!runs.length || runs.length>8) throw Error('detect');
+    const boxes=[];
+    let left=0;
+    for(const [right,next] of [...runs,[w,w]]) {
+      if(right-left<Math.max(4,w*.035) || next-right>w*.2) throw Error('detect');
+      boxes.push({x:left,y:0,w:right-left,h});
+      left=next;
+    }
+    return boxes;
+  }
+
+  function layout(w,h,{count,weights,gap,frame,margin},boxes=panels(w,h,count,weights)) {
+    count=boxes.length;
+    const content=boxes.reduce((sum,b)=>sum+b.w,0);
+    const unit = Math.min(h,content/count*2);
+    const t = frame === 'plain' ? 0 : Math.max(1,Math.round(unit*.022));
+    const rise = frame === 'rail' ? Math.round(unit*.15) : 0;
+    const pad = Math.round(unit*margin/100);
+    const space = Math.round(unit*gap/100);
+    const width = content+2*pad+2*t*count+space*(count-1);
+    const height = h+2*pad+2*t+rise;
+    assertSize(width,height);
+    let dx=pad+t;
+    return {width,height,t,rise,boxes:boxes.map(rect=>{
+      const placed={...rect,dx,dy:pad+t+rise};
+      dx+=rect.w+space+2*t;
+      return placed;
+    })};
+  }
+
+  function basename(name) {
+    const clean = name.replace(/\.[^.]*$/, '').normalize('NFC')
+      .replace(/[\x00-\x1f\\/:*?"<>|\u202a-\u202e\u2066-\u2069]/g,'_')
+      .replace(/^[. ]+|[. ]+$/g,'');
+    return Array.from(clean || 'image').slice(0,50).join('');
+  }
+
+  return {assertSize,panels,detect,fit,layout,basename};
+})();
+if (typeof module !== 'undefined') module.exports = Wood;
+
+</script>
+<script>
+'use strict';
+// ZIP STORE keeps already-compressed image bytes intact. No server or dependency.
+const Archive = (() => {
+  const crcTable = Uint32Array.from({length:256},(_,i) => {
+    for (let k=0;k<8;k++) i=(i>>>1)^((i&1)?0xedb88320:0);
+    return i>>>0;
+  });
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (const byte of bytes) c=(c>>>8)^crcTable[(c^byte)&255];
+    return (c^0xffffffff)>>>0;
+  }
+  function header(...fields) {
+    const bytes=[];
+    for (const [v,n] of fields) for(let i=0;i<n;i++) bytes.push((v>>>(8*i))&255);
+    return new Uint8Array(bytes);
+  }
+  class Zip {
+    parts = [];
+    directory = [];
+    offset = 0;
+    names = new Set();
+    async add(name,blob) {
+      if (this.offset+blob.size > 384*1024*1024 || this.names.size >= 5000) throw Error('zip');
+      const filename=new TextEncoder().encode(name);
+      if (filename.length>255 || !name || /[\\/\x00]/.test(name) || this.names.has(name)) throw Error('name');
+      const crc=crc32(new Uint8Array(await blob.arrayBuffer()));
+      const fields=[[20,2],[0x800,2],[0,2],[0,2],[33,2],[crc,4],[blob.size,4],[blob.size,4],[filename.length,2],[0,2]];
+      const local=header([0x04034b50,4],...fields);
+      const central=header([0x02014b50,4],[20,2],...fields,[0,2],[0,2],[0,2],[0,4],[this.offset,4]);
+      this.parts.push(local,filename,blob);
+      this.directory.push(central,filename);
+      this.offset+=local.length+filename.length+blob.size;
+      this.names.add(name);
+    }
+    finish() {
+      const size=this.directory.reduce((n,p)=>n+p.length,0);
+      const end=header([0x06054b50,4],[0,4],[this.names.size,2],[this.names.size,2],[size,4],[this.offset,4],[0,2]);
+      return new Blob([...this.parts,...this.directory,end],{type:'application/zip'});
+    }
+  }
+  return {crc32,Zip};
+})();
+if (typeof module !== 'undefined') module.exports = Archive;
+
+</script>
+<script>
+'use strict';
+const Studio = (() => {
+  function surface(w,h) {
+    Wood.assertSize(w,h);
+    const c=document.createElement('canvas');
+    c.width=w; c.height=h;
+    const ctx=c.getContext('2d');
+    if (!ctx) throw Error('size');
+    ctx.imageSmoothingQuality='high';
+    return ctx;
+  }
+  function prepare(source,o) {
+    const {width,height,dx,dy,dw,dh}=Wood.fit(source.width,source.height,o.side,o.mode);
+    const g=surface(width,height);
+    if (o.mode==='pad' || o.mime==='image/jpeg') {
+      g.fillStyle=o.paper;
+      g.fillRect(0,0,width,height);
+    }
+    g.drawImage(source,dx,dy,dw,dh);
+    return g.canvas;
+  }
+
+  function strip(g,x,y,w,t,wood) {
+    const gradient=g.createLinearGradient(0,y,0,y+t);
+    const palette=wood==='pine' ? ['#fce0b1','#d2a46e','#eac38c','#96623c']
+      : wood==='walnut' ? ['#996b47','#64442f','#815337','#402b20']
+      : ['#5f5b56','#2b2928','#3c3835','#1f1d1c'];
+    [0,.14,.78,1].forEach((p,i)=>gradient.addColorStop(p,palette[i]));
+    g.fillStyle=gradient;
+    g.fillRect(x,y,w,t);
+    g.save();
+    g.beginPath(); g.rect(x,y,w,t); g.clip();
+    for(let i=1;i<t;i+=1.6) {
+      g.strokeStyle=i%3<1.5?'#ffffff35':'#572c102d';
+      g.lineWidth=.7;
+      g.beginPath(); g.moveTo(x,y+i);
+      g.bezierCurveTo(x+w*.3,y+i+Math.sin(i)*3,x+w*.7,y+i-Math.cos(i)*2,x+w,y+i);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function slices(base,o) {
+    const {width:w,height:h}=base;
+    if(o.count) return Wood.panels(w,h,o.count,o.weights);
+    return Wood.detect(w,h,base.getContext('2d').getImageData(0,0,w,h).data);
+  }
+  function mount(base,o,parts) {
+    const {width,height,t,rise,boxes}=Wood.layout(base.width,base.height,o,parts||slices(base,o));
+    const g=surface(width,height);
+    g.fillStyle=o.wall;
+    g.fillRect(0,0,width,height);
+    for (const {x,w,h,dx,dy} of boxes) {
+      g.save();
+      if (rise) {
+        g.beginPath();
+        g.moveTo(dx+w*.1,dy-t);
+        g.lineTo(dx+w*.5,dy-t-rise+1);
+        g.lineTo(dx+w*.9,dy-t);
+        g.strokeStyle='#61584d'; g.lineWidth=Math.max(1,t*.105); g.stroke();
+      }
+      if (o.frame!=='plain') {
+        g.shadowBlur=t*1.2; g.shadowOffsetX=t*.35; g.shadowOffsetY=t*.54;
+        g.shadowColor='rgba(52,33,15,.28)';
+      }
+      g.fillStyle=o.frame==='frame' ? ({pine:'#b98c5c',walnut:'#62412b',black:'#272625'})[o.wood] : o.wall;
+      const inset=o.frame==='frame'?t:0;
+      g.fillRect(dx-inset,dy-t,w+2*inset,h+2*t);
+      g.restore();
+      if(t) {
+        strip(g,dx-t,dy-t,w+2*t,t,o.wood);
+        strip(g,dx-t,dy+h,w+2*t,t,o.wood);
+      }
+      g.drawImage(base,x,0,w,h,dx,dy,w,h);
+    }
+    return g.canvas;
+  }
+
+  // Sample a small representation of each candidate, favoring quiet backgrounds.
+  function sample(canvas,x,y,w,h) {
+    const g=surface(24,12);
+    g.fillStyle='white'; g.fillRect(0,0,24,12);
+    g.drawImage(canvas,x,y,w,h,0,0,24,12);
+    const data=g.getImageData(0,0,24,12).data;
+    let sum=0,squares=0;
+    for(let i=0;i<data.length;i+=4) {
+      const light=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
+      sum+=light; squares+=light*light;
+    }
+    const mean=sum/288;
+    return {mean,variance:Math.max(0,squares/288-mean*mean)};
+  }
+
+  function mark(canvas,o,logo) {
+    const w=canvas.width,h=canvas.height,unit=Math.min(w,h);
+    const g=canvas.getContext('2d');
+    g.save();
+    try {
+      const text=o.text.trim();
+      if(!text && !logo) throw Error('text');
+      let size=Math.max(1,unit*o.scale/100);
+      g.font='600 '+size+'px "Segoe UI","Microsoft YaHei",sans-serif';
+      let mw=logo ? size*2.5*logo.width/logo.height : g.measureText(text).width;
+      let mh=logo ? size*2.5 : size*1.25;
+      const factor=Math.min(1,w*.84/mw,h*.8/mh);
+      mw*=factor; mh*=factor; size*=factor;
+      g.font='600 '+size+'px "Segoe UI","Microsoft YaHei",sans-serif';
+      g.textAlign='center'; g.textBaseline='middle';
+      g.globalAlpha=o.opacity/100;
+      const stamp=(cx,cy,light)=>{
+        if(logo) g.drawImage(logo,cx-mw/2,cy-mh/2,mw,mh);
+        else {
+          g.fillStyle=o.ink==='auto'?(light>140?'#171715':'#ffffff'):o.ink;
+          g.fillText(text,cx,cy,mw);
+        }
+      };
+      if(o.position==='tile') {
+        const radius=Math.hypot(w,h)*.5;
+        g.translate(w/2,h/2); g.rotate(o.angle*Math.PI/180);
+        const stepX=Math.max(mw+size*3, radius/42), stepY=Math.max(mh+size*2.8,radius/42);
+        const light=sample(canvas,0,0,w,h).mean;
+        const nx=Math.ceil(radius/stepX)+1,ny=Math.ceil(radius/stepY);
+        for(let j=-ny;j<=ny;j++) for(let i=-nx;i<=nx;i++)
+          stamp((i+(j%2)*.5)*stepX,j*stepY,light);
+      } else {
+        const pad=unit*.04;
+        const corners={br:[w-pad-mw,h-pad-mh],bl:[pad,h-pad-mh],tr:[w-pad-mw,pad],tl:[pad,pad]};
+        const choices=o.position==='auto'?Object.values(corners):
+          [o.position==='center'?[(w-mw)/2,(h-mh)/2]:corners[o.position]];
+        const best=choices.map(([x,y])=>({x,y,...sample(canvas,x,y,mw,mh)}))
+          .sort((a,b)=>a.variance-b.variance)[0];
+        stamp(best.x+mw/2,best.y+mh/2,best.mean);
+      }
+    } finally {g.restore()}
+    return canvas;
+  }
+
+  function crop(base,box) {
+    const g=surface(box.w,box.h);
+    g.drawImage(base,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
+    return g.canvas;
+  }
+  function render(base,o,logo,parts) {
+    const out=o.mount ? mount(base,o,parts) : crop(base,{x:0,y:0,w:base.width,h:base.height});
+    return o.watermark ? mark(out,o,logo) : out;
+  }
+  return {surface,prepare,slices,mount,mark,crop,render};
+})();
+
+</script>
+<script>
+'use strict';
+// Deterministic, self-contained demo paintings. No external photos or fonts.
+function landscape(index) {
+  let seed=37+index*79;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const w=1500,h=990,g=Studio.surface(w,h);
+  const [sky,paper,sun,far,mid,near,ink]=[
+    ['#eac897','#fbf2da','#d65931','#8da499','#407775','#185051','#102f36'],
+    ['#b4c7d6','#fff2dc','#fff7d8','#8caac2','#56789c','#354d70','#19263b'],
+    ['#e2b784','#f6e8d2','#ca4322','#ca996c','#b1694e','#804334','#402a29']
+  ][index];
+  function wash(a,b,top,bottom) {
+    const grad=g.createLinearGradient(0,top,0,bottom);
+    grad.addColorStop(0,a); grad.addColorStop(1,b);return grad;
+  }
+  g.fillStyle=wash(sky,paper,0,460); g.fillRect(0,0,w,h);
+  g.fillStyle=sun; g.beginPath(); g.arc([795,1160,250][index],218,102,0,Math.PI*2);g.fill();
+  function ridge(y,amplitude,color,phase,mist,forest) {
+    const line=[];
+    let rough=0;
+    for(let x=0;x<=w;x++) {
+      rough=rough*.955+(random()-.5)*5;
+      const curve=Math.sin(x/205+phase)*.58+Math.sin(x/69+phase*2)*.22+
+        Math.sin(x/27+phase)*.09+Math.sin(x/13)*.025+Math.sin(x/7+phase)*.018;
+      line.push(y+curve*amplitude+rough);
+    }
+    g.fillStyle=mist?wash(color,paper,y-amplitude*.4,y+amplitude*.85):color;
+    g.beginPath();g.moveTo(0,h);
+    line.forEach((v,x)=>g.lineTo(x,v));
+    g.lineTo(w,h);g.closePath();g.fill();
+    if(forest) {
+      for(let x=0;x<w;x+=2+Math.floor(random()*8)){
+        const size=(.15+random()**2)*forest;
+        g.save();g.translate(x,line[x]+5);g.scale(size,size);g.fillStyle=color;
+        g.fillRect(-.008,-1,.016,1.1);
+        for(let j=0;j<15;j++) {
+          const k=j/15,span=(.03+k*.15)*(.7+random()*.5);
+          g.beginPath();g.moveTo(0,k-1);g.lineTo(-span,k-.8);
+          g.lineTo(0,k-.85);g.lineTo(span,k-.79);g.fill();
+        }
+        g.restore();
+      }
+    }
+  }
+  ridge(377,142,far,2+index,true,0);
+  ridge(505,185,mid,4+index,true,0);
+  ridge(656,172,near,5+index,true,20);
+  g.fillStyle=wash(paper,far,670,h);g.fillRect(0,671,w,h-671);
+  for(let i=0;i<580;i++){
+    g.fillStyle=i%2?'#ffffff69':'#304e481a';g.fillRect(random()*w,673+random()*313,5+random()*80,1+random());
+  }
+  ridge(968,235,near,4+index,false,58);
+  ridge(1060,274,ink,4.8+index,false,117);
+  g.strokeStyle=ink;
+  for(let i=0;i<7;i++){
+    const x=535+random()*160,y=94+random()*118,s=4+random()*10;
+    g.beginPath();g.moveTo(x-s,y-s*.4);g.quadraticCurveTo(x-s*.3,y-s*.4,x,y+s*.25);
+    g.quadraticCurveTo(x+s*.2,y-s*.35,x+s,y-s*.7);g.lineWidth=s*.16;g.stroke();
+  }
+  const data=g.getImageData(0,0,w,h);
+  for(let i=0;i<data.data.length;i+=4) {
+    const noise=(random()+random()-1)*16;
+    for(let j=0;j<3;j++) data.data[i+j]+=noise;
+  }
+  g.putImageData(data,0,0);
+  return g.canvas;
+}
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id);
+  let english=false,items=[],current=0,original=false,busy=false,cancelled=false,logo=null;
+  let cached=null,timer;
+  const tr=(zh,en)=>english?en:zh;
+  function status(message,error=false) {
+    $('status').textContent=message;
+    $('status').classList.toggle('error',error);
+  }
+  function reason(error) {
+    return ({
+      detect:tr('未找到明确的通高白色或透明分隔带，请手动选择联数。','No clear full-height gutters. Choose a panel count.'),
+      size:tr('图片过大，请控制在 3200 万像素、单边 16384 像素以内。','Limit each canvas to 32 MP and each side to 16384 px.'),
+      side:tr('长边须为 0 到 8192 的整数。','Use an integer from 0 to 8192.'),
+      cuts:tr('画幅过窄，请减少联数或调整比例。','Panels too narrow. Reduce count or adjust ratios.'),
+      ratios:tr('请为每幅填写一个正数比例，或清空等分。','Enter one positive ratio per panel or leave blank.'),
+      text:tr('请填写水印文字或选择图标。','Enter text or choose a logo.'),
+      zip:tr('压缩包超过 384 MiB，请减少图片或尺寸。','ZIP exceeds 384 MiB. Use smaller batches.'),
+      type:tr('仅支持 JPG、PNG、WebP，每张最大 40 MiB。','Use JPG, PNG or WebP up to 40 MiB each.'),
+      codec:tr('当前浏览器无法编码此格式，请换用 PNG。','Encoder unavailable. Try PNG.'),
+      stop:tr('已取消，未下载部分结果。','Cancelled. No partial download.'),
+      limit:tr('队列最多容纳 100 张图片。','Queue limit is 100 images.')
+    })[error.message] || tr('无法读取或处理图片，请检查文件。','Unable to read or process this image.');
+  }
+  function options() {
+    const o={};
+    for(const e of $('settings').querySelectorAll('input,select')) {
+      if(e.type==='file') continue;
+      o[e.id]=e.type==='checkbox'?e.checked:['range','number'].includes(e.type)||e.id==='count'?Number(e.value):e.value;
+    }
+    if(!$('side').validity.valid) o.side=NaN;
+    return o;
+  }
+  function controls() {
+    const o=options();
+    $('mountFields').hidden=!o.mount;
+    $('weights').parentElement.hidden=!o.count;
+    $('markFields').hidden=!o.watermark;
+    $('woodRow').hidden=o.frame==='plain';
+    $('angleRow').hidden=o.position!=='tile';
+    $('removeLogo').hidden=!logo;
+    $('text').disabled=!!logo;
+    $('inkRow').hidden=!!logo;
+    $('qualityRow').hidden=o.mime==='image/png';
+    $('format').textContent=$('mime').selectedOptions[0].textContent;
+    $('mountState').textContent=!o.mount ? tr('关闭','Off') : !o.count ? tr('自动','Auto') : tr(o.count+' 联',o.count+' panels');
+    $('markState').textContent=o.watermark?tr('开启','On'):tr('关闭','Off');
+    for(const el of document.querySelectorAll('output')) {
+      const id=el.getAttribute('for');
+      el.value=$(id).value+(id==='angle'?'°':'%');
+    }
+    $('all').textContent=tr('导出 ZIP','Export ZIP')+' ('+items.length+')';
+    $('total').textContent=items.length;
+    $('clear').disabled=!items.length;
+    $('before').classList.toggle('active',original);
+    $('after').classList.toggle('active',!original);
+    $('before').setAttribute('aria-pressed',original);
+    $('after').setAttribute('aria-pressed',!original);
+  }
+  function show() {
+    clearTimeout(timer);
+    controls();
+    const item=items[current];
+    $('filename').textContent=item?.name||tr('画布','Canvas');
+    $('sample').hidden=!item?.demo;
+    $('empty').hidden=!!item;
+    $('dimensions').textContent='';
+    $('one').disabled=$('all').disabled=true;
+    $('view').replaceChildren();
+    status('');
+    if(!item) return;
+    const o=options();
+    try {
+      const base=Studio.prepare(cached,o);
+      const parts=o.mount?Studio.slices(base,o):null;
+      if(o.mount && !o.count) $('mountState').textContent=tr('识别到 '+parts.length+' 联',parts.length+' detected');
+      const result=Studio.render(base,o,logo,parts);
+      base.width=0;
+      const preview=original?cached:result;
+      if(original){
+        const g=Studio.surface(cached.width,cached.height);
+        g.drawImage(cached,0,0);
+        $('view').append(g.canvas);
+      } else $('view').append(result);
+      $('dimensions').textContent=preview.width+' × '+preview.height+' px';
+      $('one').disabled=$('all').disabled=false;
+      status(original ? tr('正在查看原图，保存时会应用设置。','Viewing original. Exports include edits.') :
+        o.mount&&o.parts ? tr('ZIP 包含未加水印的分幅原画芯。','ZIP includes unmarked panels.') :
+        tr('当前设置应用于全部图片。','Settings apply to every image.'));
+    } catch(error) {status(reason(error),true)}
+  }
+  function lock(value,exporting=false) {
+    busy=value;
+    for(const el of document.querySelectorAll('header,.desk,form,.heading')) el.inert=value;
+    $('cancel').hidden=!exporting;
+    $('one').hidden=$('all').hidden=exporting;
+    $('one').disabled=$('all').disabled=value||!items.length||!$('view').childElementCount;
+  }
+  function button(text,title,handler,cls) {
+    const el=document.createElement('button');
+    el.textContent=text; el.title=title; el.setAttribute('aria-label',title);
+    el.onclick=handler; el.className=cls||'';
+    return el;
+  }
+  function queue() {
+    $('strip').replaceChildren();
+    items.forEach((item,i)=>{
+      const tile=document.createElement('div'); tile.className='tile';
+      const btn=button('',item.name,()=>select(i),i===current?'current':'');
+      btn.setAttribute('aria-pressed',i===current);
+      btn.append(item.thumb);
+      tile.append(btn,button('×',tr('移除 ','Remove ')+item.name,()=>{
+        if(busy) return;
+        items.splice(i,1);
+        if(!items.length) $('demo').disabled=false;
+        select(Math.max(0,Math.min(items.length-1,current-(i<current?1:0))));
+      },'remove'));
+      $('strip').append(tile);
+    });
+    const plus=button('＋',tr('添加图片','Add images'),()=> $('files').click());
+    plus.id='plus';$('strip').append(plus);
+    const active=$('strip').querySelector('.current');
+    if(active) $('strip').scrollLeft=Math.max(0,active.parentElement.offsetLeft-$('strip').offsetLeft-80);
+  }
+  async function decode(file) {
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>40*1024*1024) throw Error('type');
+    const bitmap=await createImageBitmap(file);
+    try {Wood.assertSize(bitmap.width,bitmap.height)}
+    catch(error){bitmap.close();throw error}
+    return bitmap;
+  }
+  function thumb(source) {
+    const g=Studio.surface(180,126);
+    const s=Math.max(180/source.width,126/source.height);
+    const w=source.width*s,h=source.height*s;
+    g.drawImage(source,(180-w)/2,(126-h)/2,w,h);
+    return g.canvas;
+  }
+  async function select(i) {
+    if(busy) return;
+    lock(true);
+    try {
+      cached?.close?.(); cached=null;
+      current=i;
+      const item=items[i];
+      if(item) cached=item.demo?item.source:await decode(item.file);
+      queue(); show();
+    } catch(error) {
+      queue();$('view').replaceChildren();status(reason(error),true);
+    } finally {lock(false)}
+  }
+  function demos() {
+    if(busy || items.some(x=>!x.demo)) return;
+    items=['云岫','月湖','秋林'].map((name,i)=>{
+      const source=landscape(i);
+      return {name:name+'.png',demo:true,source,thumb:thumb(source)};
+    });
+    select(0);
+  }
+  async function add(files) {
+    if(busy||!files.length) return;
+    lock(true);
+    const added=[],errors=[];
+    const real=items.filter(x=>!x.demo);
+    for(const file of files) {
+      if(real.length+added.length>=100){errors.push(reason(Error('limit')));break}
+      try {
+        const bitmap=await decode(file);
+        added.push({name:file.name,file,thumb:thumb(bitmap)});
+        bitmap.close();
+      } catch(error) {errors.push(file.name+' · '+reason(error))}
+    }
+    lock(false);
+    if(added.length) {
+      items=real.concat(added);
+      $('demo').disabled=true;
+      original=false;await select(real.length);
+    }
+    if(errors.length) status(tr('部分未导入 · ','Skipped · ')+errors[0]+(errors.length>1?' (×'+errors.length+')':''),true);
+  }
+  function encode(canvas,mime,quality) {
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+      if(!blob || blob.type!==mime) reject(Error('codec'));
+      else resolve(blob);
+    },mime,quality/100));
+  }
+  function download(blob,name) {
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);link.download=name;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+  }
+  async function save(batch) {
+    if(busy||!items.length)return;
+    clearTimeout(timer);
+    lock(true,true);cancelled=false;
+    const o=options(),zip=new Archive.Zip();
+    const targets=batch?items:[items[current]];
+    let name='';
+    const check=()=>{if(cancelled) throw Error('stop')};
+    try {
+      for(const [i,item] of targets.entries()) {
+        check(); name=item.name;
+        status(tr('正在生成 ','Rendering ')+(i+1)+' / '+targets.length);
+        const source=item===items[current]?cached:item.demo?item.source:await decode(item.file);
+        let base;
+        try {base=Studio.prepare(source,o)}
+        finally {if(source!==cached)source.close?.()}
+        const boxes=o.mount?Studio.slices(base,o):null;
+        const out=Studio.render(base,o,logo,boxes);
+        const stem=String(i+1).padStart(3,'0')+'-'+Wood.basename(name);
+        const file=stem+'-woodart.'+o.mime.split('/')[1].replace('jpeg','jpg');
+        const blob=await encode(out,o.mime,o.quality);
+        check();
+        if(!batch) download(blob,file);
+        else {
+          await zip.add(file,blob);
+          if(o.mount&&o.parts) {
+            for(const [j,box] of boxes.entries()) {
+              check();
+              const part=Studio.crop(base,box);
+              await zip.add(stem+'-panel-'+(j+1)+'.png',await encode(part,'image/png',100));
+              part.width=0;
+            }
+          }
+        }
+        base.width=out.width=0;
+      }
+      check();
+      if(batch) download(zip.finish(),'WoodArt-'+items.length+'.zip');
+      status(tr('已生成，请查看浏览器下载。','Ready. Check your downloads.'));
+    } catch(error) {
+      status((cancelled?'':name+' · ')+reason(error),!cancelled);
+    } finally {lock(false)}
+  }
+  $('settings').oninput=e=>{
+    if(e.target.type==='file') return;
+    original=false;controls();clearTimeout(timer);
+    timer=setTimeout(show,85);
+  };
+  $('settings').onsubmit=e=>e.preventDefault();
+  $('one').onclick=()=>save(false);
+  $('all').onclick=()=>save(true);
+  $('cancel').onclick=()=>{cancelled=true};
+  $('before').onclick=()=>{original=true;show()};
+  $('after').onclick=()=>{original=false;show()};
+  $('add').onclick=$('empty').onclick=()=>$('files').click();
+  $('files').onchange=e=>{add(Array.from(e.target.files));e.target.value=''};
+  $('clear').onclick=()=>{items=[];$('demo').disabled=false;select(0)};
+  $('demo').onclick=demos;
+  $('logoBtn').onclick=()=>$('logo').click();
+  $('logo').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';
+    if(!file) return;
+    lock(true);
+    try {
+      const bitmap=await decode(file);
+      logo?.close();logo=bitmap;
+      $('removeLogo').textContent='× '+file.name;original=false;show();
+    } catch(error){status(reason(error),true)}
+    finally {lock(false)}
+  };
+  $('removeLogo').onclick=()=>{logo?.close();logo=null;original=false;show()};
+  $('reset').onclick=()=>{$('settings').reset();$('removeLogo').click()};
+  $('lang').onclick=()=>{
+    english=!english;document.documentElement.lang=english?'en':'zh-CN';
+    for(const el of document.querySelectorAll('[data-en]')) {
+      el.dataset.zh??=el.textContent;
+      el.textContent=english?el.dataset.en:el.dataset.zh;
+    }
+    $('weights').placeholder=tr('等分 · 例 1:2:1',$('weights').dataset.placeholder);
+    $('lang').textContent=tr('EN','中文');queue();show();
+  };
+  document.ondragover=e=>{e.preventDefault();if(!busy)$('stage').classList.add('drag')};
+  document.ondragleave=()=>$('stage').classList.remove('drag');
+  document.ondrop=e=>{e.preventDefault();$('stage').classList.remove('drag');add(Array.from(e.dataTransfer.files))};
+  demos();
+})();
+
+</script>
+</body></html>
