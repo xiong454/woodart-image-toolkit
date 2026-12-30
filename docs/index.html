@@ -28,7 +28,7 @@ SOFTWARE.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>WoodArt · Image Toolkit</title>
+<title>WoodArt 在线体验 · 批量压缩、去白边与装裱</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -77,6 +77,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(334px,28%);height:c
 .tile .remove{position:absolute;right:6px;top:6px;color:white;background:#142621b0;border:0;border-radius:6px;padding:0;width:21px;height:21px;font:16px/18px sans-serif}
 #plus{flex:none;border:1px dashed #a5b2a8;background:transparent;font-size:25px;color:#61736a}
 aside{background:white;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+#sizeNote{color:var(--green);font-weight:600}
+#sizeNote:empty{display:none}
+#settings details:first-child em{color:#894621;background:#faebda}
 .heading{padding:20px 24px 16px}
 h1{font-size:19px;margin:0}
 form{padding:0 24px;overflow-y:auto;flex:1}
@@ -128,7 +131,7 @@ footer button{padding:11px 8px;flex:1;white-space:nowrap}
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="11" fill="#175647"/><path fill="#f6eddb" d="M8 12l7-4v22l-7 4zm10-4 7 4v22l-7-4zm10 4 6-4v22l-6 4z"/></svg>
-  WoodArt <small>IMAGE TOOLKIT</small></div>
+  WoodArt <small>WEB STUDIO</small></div>
   <span class="secure"><i></i><span data-en="Local processing">纯本地处理</span></span>
   <button id="lang">EN</button>
   <button id="add" class="primary"><b>＋</b><span data-en="Add images">添加图片</span></button>
@@ -153,6 +156,26 @@ footer button{padding:11px 8px;flex:1;white-space:nowrap}
 <aside>
   <div class="heading"><h1 data-en="Batch settings">批量设置</h1><button id="reset" data-en="Reset">重置参数</button></div>
   <form id="settings" autocomplete="off">
+    <details open>
+      <summary><em>＋</em><span data-en="Web tools">在线工具</span><small data-en="Free · Local">免费 · 本地处理</small></summary>
+      <div class="options">
+        <label><span data-en="Batch compression">批量压缩</span><input type="checkbox" id="compress"></label>
+        <fieldset id="compression" hidden>
+          <label><span data-en="Format">压缩格式</span><select id="codec"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option></select></label>
+          <label><span data-en="Quality">压缩质量</span><input type="range" id="level" min="15" max="98" value="80"><output for="level"></output></label>
+          <label><span data-en="Target KB">目标大小 KB</span><input type="number" min="0" max="40000" value="0" id="limit" required></label>
+          <p data-en="0 uses fixed quality. For a target, quality can drop to 15%. File size may exceed the target.">填 0 使用固定质量。指定大小后最低降至 15% 质量，仍可能超出目标。</p>
+        </fieldset>
+        <label><span data-en="Trim white borders">图片去白边</span><input type="checkbox" id="trim"></label>
+        <fieldset id="trimming" hidden>
+          <label><span data-en="Tolerance">白色容差</span><input type="range" id="tolerance" min="0" max="60" value="5"><output for="tolerance"></output></label>
+          <label><span data-en="Padding (px)">保留边距 px</span><input type="range" id="padding" min="0" max="100" value="0"><output for="padding"></output></label>
+          <p data-en="Trims white and transparent edges before resizing. Check light details in the preview.">先去白边和透明边，再调整尺寸。浅色细节请对照原图检查。</p>
+        </fieldset>
+        <p id="demoHint" data-en="Demo framing turns off on first import unless customized.">首次导入自动关闭示例装裱，手动调过装裱则保留。</p>
+        <p id="sizeNote" aria-live="polite"></p>
+      </div>
+    </details>
     <details>
       <summary><em>01</em><span data-en="Size & format">尺寸与格式</span><small id="format"></small></summary>
       <div class="options">
@@ -164,10 +187,10 @@ footer button{padding:11px 8px;flex:1;white-space:nowrap}
         <label id="qualityRow" hidden><span data-en="Quality">图片质量</span><input type="range" id="quality" min="30" max="100" value="92"><output for="quality"></output></label>
       </div>
     </details>
-    <details open>
+    <details>
       <summary><em>02</em><span data-en="Panels & frames">分幅与装裱</span><small id="mountState"></small></summary>
       <div class="options">
-        <label><span data-en="Apply framing">启用装裱</span><input type="checkbox" id="mount" checked></label>
+        <label><span data-en="Apply framing">启用装裱</span><input type="checkbox" id="mount"></label>
         <fieldset id="mountFields">
           <label><span data-en="Panels">分幅数量</span><select id="count"><option value="0" data-en="Auto · white gaps">自动识别留白</option><option value="1"  data-en="1">1 联</option><option value="2"  data-en="2">2 联</option><option value="3" selected data-en="3">3 联</option><option value="4"  data-en="4">4 联</option><option value="5"  data-en="5">5 联</option><option value="6"  data-en="6">6 联</option><option value="7"  data-en="7">7 联</option><option value="8"  data-en="8">8 联</option><option value="9"  data-en="9">9 联</option></select></label>
           <label><span data-en="Width ratios">各幅宽度比</span><input id="weights" type="text" maxlength="72" placeholder="等分 · 例 1:2:1" data-placeholder="Equal · e.g. 1:2:1"></label>
@@ -358,6 +381,23 @@ if (typeof module !== 'undefined') module.exports = Archive;
 </script>
 <script>
 'use strict';
+function trimBox(data,w,h,tolerance,padding) {
+  const white=255-tolerance;
+  let left=w,right=-1,top=h,bottom=-1;
+  for(let y=0,k=0;y<h;y++) {
+    for(let x=0;x<w;x++,k+=4) {
+      if(data[k+3]===0 || (data[k]>=white && data[k+1]>=white && data[k+2]>=white)) continue;
+      if(x<left) left=x;
+      if(x>right) right=x;
+      if(y<top) top=y;
+      bottom=y;
+    }
+  }
+  if(right<0) return {x:0,y:0,w,h};
+  const x=Math.max(0,left-padding),y=Math.max(0,top-padding);
+  return {x,y,w:Math.min(w,right+1+padding)-x,h:Math.min(h,bottom+1+padding)-y};
+}
+
 const Studio = (() => {
   function surface(w,h) {
     Wood.assertSize(w,h);
@@ -369,13 +409,21 @@ const Studio = (() => {
     return ctx;
   }
   function prepare(source,o) {
-    const {width,height,dx,dy,dw,dh}=Wood.fit(source.width,source.height,o.side,o.mode);
+    let box={x:0,y:0,w:source.width,h:source.height};
+    if(o.trim) {
+      const temp=surface(box.w,box.h);
+      temp.drawImage(source,0,0);
+      const rgba=temp.getImageData(0,0,box.w,box.h).data;
+      box=trimBox(rgba,box.w,box.h,o.tolerance,o.padding);
+      temp.canvas.width=0;
+    }
+    const {width,height,dx,dy,dw,dh}=Wood.fit(box.w,box.h,o.side,o.mode);
     const g=surface(width,height);
     if (o.mode==='pad' || o.mime==='image/jpeg') {
       g.fillStyle=o.paper;
       g.fillRect(0,0,width,height);
     }
-    g.drawImage(source,dx,dy,dw,dh);
+    g.drawImage(source,box.x,box.y,box.w,box.h,dx,dy,dw,dh);
     return g.canvas;
   }
 
@@ -591,6 +639,7 @@ function landscape(index) {
   function reason(error) {
     return ({
       detect:tr('未找到明确的通高白色或透明分隔带，请手动选择联数。','No clear full-height gutters. Choose a panel count.'),
+      limitKB:tr('目标大小须为 0 到 40000 的整数。','Use an integer from 0 to 40000 KB.'),
       size:tr('图片过大，请控制在 3200 万像素、单边 16384 像素以内。','Limit each canvas to 32 MP and each side to 16384 px.'),
       side:tr('长边须为 0 到 8192 的整数。','Use an integer from 0 to 8192.'),
       cuts:tr('画幅过窄，请减少联数或调整比例。','Panels too narrow. Reduce count or adjust ratios.'),
@@ -610,6 +659,10 @@ function landscape(index) {
       o[e.id]=e.type==='checkbox'?e.checked:['range','number'].includes(e.type)||e.id==='count'?Number(e.value):e.value;
     }
     if(!$('side').validity.valid) o.side=NaN;
+    if(o.compress){
+      o.mime=o.codec; o.quality=o.level;
+      if(!$('limit').validity.valid) o.limit=NaN;
+    }
     return o;
   }
   function controls() {
@@ -622,13 +675,17 @@ function landscape(index) {
     $('removeLogo').hidden=!logo;
     $('text').disabled=!!logo;
     $('inkRow').hidden=!!logo;
-    $('qualityRow').hidden=o.mime==='image/png';
+    $('qualityRow').hidden=o.compress||o.mime==='image/png';
+    $('compression').hidden=!o.compress;
+    $('trimming').hidden=!o.trim;
+    $('mime').parentElement.hidden=o.compress;
+    if(o.compress) $('format').textContent=$('codec').selectedOptions[0].textContent;
     $('format').textContent=$('mime').selectedOptions[0].textContent;
     $('mountState').textContent=!o.mount ? tr('关闭','Off') : !o.count ? tr('自动','Auto') : tr(o.count+' 联',o.count+' panels');
     $('markState').textContent=o.watermark?tr('开启','On'):tr('关闭','Off');
     for(const el of document.querySelectorAll('output')) {
       const id=el.getAttribute('for');
-      el.value=$(id).value+(id==='angle'?'°':'%');
+      el.value=$(id).value+(id==='angle'?'°':['tolerance','padding'].includes(id)?'':'%');
     }
     $('all').textContent=tr('导出 ZIP','Export ZIP')+' ('+items.length+')';
     $('total').textContent=items.length;
@@ -638,12 +695,29 @@ function landscape(index) {
     $('before').setAttribute('aria-pressed',original);
     $('after').setAttribute('aria-pressed',!original);
   }
+  let revision=0;
+  const kb=bytes=>(bytes/1024).toFixed(1)+' KB';
+  async function compressImage(canvas,o) {
+    if(o.compress && !Number.isFinite(o.limit)) throw Error('limitKB');
+    let blob=await encode(canvas,o.mime,o.quality);
+    if(!o.compress||!o.limit||blob.size<=o.limit*1024) return blob;
+    let lo=15,hi=o.quality-1;
+    while(lo<=hi) {
+      const q=Math.floor((lo+hi)/2);
+      const candidate=await encode(canvas,o.mime,q);
+      if(candidate.size<=o.limit*1024) {blob=candidate;lo=q+1}
+      else {if(candidate.size<blob.size) blob=candidate;hi=q-1}
+    }
+    return blob;
+  }
   function show() {
+    const turn=++revision;
+    $('sizeNote').textContent='';
     clearTimeout(timer);
     controls();
     const item=items[current];
     $('filename').textContent=item?.name||tr('画布','Canvas');
-    $('sample').hidden=!item?.demo;
+    $('sample').hidden=!item?.demo;$('demoHint').hidden=!item?.demo;
     $('empty').hidden=!!item;
     $('dimensions').textContent='';
     $('one').disabled=$('all').disabled=true;
@@ -652,6 +726,7 @@ function landscape(index) {
     if(!item) return;
     const o=options();
     try {
+      if(o.compress && !Number.isFinite(o.limit)) throw Error('limitKB');
       const base=Studio.prepare(cached,o);
       const parts=o.mount?Studio.slices(base,o):null;
       if(o.mount && !o.count) $('mountState').textContent=tr('识别到 '+parts.length+' 联',parts.length+' detected');
@@ -663,6 +738,14 @@ function landscape(index) {
         g.drawImage(cached,0,0);
         $('view').append(g.canvas);
       } else $('view').append(result);
+      if(o.compress) {
+        $('sizeNote').textContent=tr('计算文件大小…','Encoding…');
+        compressImage(result,o).then(blob=>{
+          if(turn!==revision) return;
+          $('sizeNote').textContent=(item.file?kb(item.file.size)+' → ':tr('成品 ','Output '))+kb(blob.size)
+            +(o.limit && blob.size>o.limit*1024?tr(' · 超出目标',' · Above target'):'');
+        }).catch(err=>{if(turn===revision) $('sizeNote').textContent=reason(err)});
+      }
       $('dimensions').textContent=preview.width+' × '+preview.height+' px';
       $('one').disabled=$('all').disabled=false;
       status(original ? tr('正在查看原图，保存时会应用设置。','Viewing original. Exports include edits.') :
@@ -736,6 +819,7 @@ function landscape(index) {
       const source=landscape(i);
       return {name:name+'.png',demo:true,source,thumb:thumb(source)};
     });
+    $('mount').checked=true;mountEdited=false;
     select(0);
   }
   async function add(files) {
@@ -753,6 +837,7 @@ function landscape(index) {
     }
     lock(false);
     if(added.length) {
+      if(items.some(x=>x.demo) && !mountEdited) $('mount').checked=false;
       items=real.concat(added);
       $('demo').disabled=true;
       original=false;await select(real.length);
@@ -777,7 +862,7 @@ function landscape(index) {
     lock(true,true);cancelled=false;
     const o=options(),zip=new Archive.Zip();
     const targets=batch?items:[items[current]];
-    let name='';
+    let name='',over=0,bytes=0;
     const check=()=>{if(cancelled) throw Error('stop')};
     try {
       for(const [i,item] of targets.entries()) {
@@ -791,7 +876,9 @@ function landscape(index) {
         const out=Studio.render(base,o,logo,boxes);
         const stem=String(i+1).padStart(3,'0')+'-'+Wood.basename(name);
         const file=stem+'-woodart.'+o.mime.split('/')[1].replace('jpeg','jpg');
-        const blob=await encode(out,o.mime,o.quality);
+        const blob=await compressImage(out,o);
+        bytes+=blob.size;
+        if(o.compress&&o.limit&&blob.size>o.limit*1024) over++;
         check();
         if(!batch) download(blob,file);
         else {
@@ -809,12 +896,14 @@ function landscape(index) {
       }
       check();
       if(batch) download(zip.finish(),'WoodArt-'+items.length+'.zip');
-      status(tr('已生成，请查看浏览器下载。','Ready. Check your downloads.'));
+      status(tr('已生成成品 ','Outputs ready ')+kb(bytes)+(over?tr(' · 超出目标 '+over+' 张',' · Above target '+over):''),over>0);
     } catch(error) {
       status((cancelled?'':name+' · ')+reason(error),!cancelled);
     } finally {lock(false)}
   }
+  let mountEdited=false;
   $('settings').oninput=e=>{
+    if(e.target.id==='mount'||$('mountFields').contains(e.target)) mountEdited=true;
     if(e.target.type==='file') return;
     original=false;controls();clearTimeout(timer);
     timer=setTimeout(show,85);
@@ -827,7 +916,7 @@ function landscape(index) {
   $('after').onclick=()=>{original=false;show()};
   $('add').onclick=$('empty').onclick=()=>$('files').click();
   $('files').onchange=e=>{add(Array.from(e.target.files));e.target.value=''};
-  $('clear').onclick=()=>{items=[];$('demo').disabled=false;select(0)};
+  $('clear').onclick=()=>{if(!mountEdited) $('mount').checked=false;items=[];$('demo').disabled=false;select(0)};
   $('demo').onclick=demos;
   $('logoBtn').onclick=()=>$('logo').click();
   $('logo').onchange=async e=>{
@@ -842,7 +931,7 @@ function landscape(index) {
     finally {lock(false)}
   };
   $('removeLogo').onclick=()=>{logo?.close();logo=null;original=false;show()};
-  $('reset').onclick=()=>{$('settings').reset();$('removeLogo').click()};
+  $('reset').onclick=()=>{mountEdited=false;$('settings').reset();$('removeLogo').click()};
   $('lang').onclick=()=>{
     english=!english;document.documentElement.lang=english?'en':'zh-CN';
     for(const el of document.querySelectorAll('[data-en]')) {

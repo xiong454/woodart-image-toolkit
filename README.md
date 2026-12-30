@@ -1,5 +1,11 @@
 # WoodArt Image Toolkit
 
+**[免费在线体验 · Open web studio](https://xiong454.github.io/woodart-image-toolkit/)**
+
+网页版独有批量压缩与图片去白边。添加图片后打开“在线工具”，选择 WebP 或 JPG，设置质量或目标 KB，点击“导出 ZIP”。目标大小为尽力满足，浅色图片请先核对裁边效果。所有图片留在本机。
+
+The web edition adds target-size JPEG/WebP compression and white or transparent border trimming. Images stay in your browser. The website lives in docs/index.html and is maintained separately from the offline build.
+
 An offline batch image editor for print sellers and illustrators. Resize product photos, split artwork into panels, preview hanging rails and apply a watermark. Runs in your browser. No upload, server, account or package installation.
 
 [Download WoodArt.html](https://github.com/xiong454/woodart-image-toolkit/releases/latest/download/WoodArt.html) · [中文使用说明](#中文使用说明)
